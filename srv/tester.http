@@ -1,0 +1,179 @@
+###Get the service document
+http://localhost:4004/odata/v4/CatalogService
+Authorization: Basic Savya:
+
+###Get call to show metadata of service
+http://localhost:4004/odata/v4/CatalogService/$metadata
+
+###Get call to show all employees data
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+Authorization: Basic Savya: 
+
+###Get the count of employees data - $count
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet/$count
+
+###Get call with pagination - $stop, $skip
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet?$top=2&$skip=1
+
+###select few fields - $select
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet?$select=nameFirst,sex,email
+
+###Get call with filtering - $filter
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet?$filter=sex eq 'F'
+
+###Get call pattern match
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet?$filter=Contains(nameFirst,'a')
+
+###Get call to show single employee data
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet/ID
+
+###Post - to create new employee
+POST http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+Content-Type: application/json
+
+{
+      "nameFirst": "lionel",
+      "nameLast": "messi",
+      "nameInitials": "LM",
+      "sex": "M",
+      "language": "E",
+      "phoneNumber": "9876543210",
+      "email": "messi@example.com",
+      "currency_code": "INR",
+      "salaryAccount": 65000,
+      "accountNumber": "100001234567",
+      "bankId": "HDFC001",
+      "bankName": "HDFC Bank"
+    }
+
+###Read newly created employee
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+
+###Remove newly created employee
+DELETE http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+
+###Get Product data
+http://localhost:4004/odata/v4/CatalogService/ProductSet
+
+###Get Product and its Order data - mixin - lazy loading
+http://localhost:4004/odata/v4/CatalogService/ProductSet/550e8400-e29b-41d4-a716-446655440003?$expand=To_Items
+
+###Post - to create new employee
+POST http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+Content-Type: application/json
+
+{
+      "nameFirst": "Neymar",
+      "nameLast": "jr",
+      "nameInitials": "NJR",
+      "sex": "M",
+      "language": "E",
+      "phoneNumber": "9876543219",
+      "email": "neymar@example.com",
+      "currency_code": "INR",
+      "salaryAccount": 75000,
+      "accountNumber": "100001234567",
+      "bankId": "HDFC001",
+      "bankName": "HDFC Bank"
+    }
+    
+
+###Read newly created employee
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+
+###Post - to create new employee
+POST http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+Content-Type: application/json
+
+{
+      "nameFirst": "lionel",
+      "nameLast": "messi",
+      "nameInitials": "LM",
+      "sex": "M",
+      "language": "E",
+      "phoneNumber": "9876543210",
+      "email": "messi@example.com",
+      "currency_code": "INR",
+      "salaryAccount": 65000,
+      "accountNumber": "100001234567",
+      "bankId": "HDFC001",
+      "bankName": "HDFC Bank"
+    }
+
+###Read newly created employee
+http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+
+###Get Product and its Order data - mixin - lazy loading
+http://localhost:4004/odata/v4/CatalogService/ProductSet/550e8400-e29b-41d4-a716-446655440003?$expand=To_Items
+
+###Get All PO data
+http://localhost:4004/odata/v4/CatalogService/POs
+
+###Get Single PO data
+http://localhost:4004/odata/v4/CatalogService/POs/850e8400-e29b-41d4-a716-446655440001
+Authorization: Basic Savya: 
+
+###Get Single PO data and Items together
+http://localhost:4004/odata/v4/CatalogService/POs/850e8400-e29b-41d4-a716-446655440001?$expand=
+
+###Exercise - Post Call to Insert PO and Items together 
+POST http://localhost:4004/odata/v4/CatalogService/POs
+Content-Type: application/json
+
+{
+  "CURRENCY_code": "INR",
+  "GROSS_AMOUNT": 93000,
+  "NET_AMOUNT": 90000,
+  "TAX_AMOUNT": 3000,
+  "NODE_KEY": "850e8400-e29b-41d4-a716-446655560004",
+  "PO_ID": "90004",
+  "PARTNER_GUID_NODE_KEY": "650e8400-e29b-41d4-a716-446655440001",
+  "LIFECYCLE_STATUS": "C",
+  "OVERALL_STATUS": "A",
+  "Items": [
+       {
+      "CURRENCY_code": "INR",
+      "GROSS_AMOUNT": 75000,
+      "NET_AMOUNT": 73000,
+      "TAX_AMOUNT": 2000,
+      "NODE_KEY": "950e8400-e29b-41d4-b716-446655640001",
+      "PARENT_KEY_NODE_KEY": "850e8400-e29b-41d4-a716-446655560004",
+      "PO_ITEM_POS": 10,
+      "PRODUCT_GUID_NODE_KEY": "550e8400-e29b-41d4-a716-446655440001"
+    },
+    {
+      "CURRENCY_code": "INR",
+      "GROSS_AMOUNT": 18000,
+      "NET_AMOUNT": 17500,
+      "TAX_AMOUNT": 500,
+      "NODE_KEY": "950e8400-e29b-41d4-b716-446655640002",
+      "PARENT_KEY_NODE_KEY": "850e8400-e29b-41d4-a716-446655560004",
+      "PO_ITEM_POS": 20,
+      "PRODUCT_GUID_NODE_KEY": "550e8400-e29b-41d4-a716-446655440002"
+    }
+  ]
+}
+
+### Get all PO Items
+GET http://localhost:4004/odata/v4/CatalogService/POItems
+
+###Get call to show all employees data
+GET http://localhost:4004/odata/v4/CatalogService/EmployeeSet
+
+###Patch to update data
+PATCH http://localhost:4004/odata/v4/CatalogService/EmployeeSet/c8844e54-51bb-476d-9f05-5a3729f65aed
+Authorization: Basic Sachi: 
+Content-Type: application/json
+
+
+{
+  "salaryAccount" : 1000000,
+  "currency_code" : "EUR"
+}
+
+### Triggering the action
+POST http://localhost:4004/odata/v4/CatalogService/POs/850e8400-e29b-41d4-a716-446655440001/
+Authorization: Basic Sachi: 
+Content-Type: application/json
+  
+{}

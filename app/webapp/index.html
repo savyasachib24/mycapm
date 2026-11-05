@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #0a6ed1;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #0a6ed1;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #0a6ed1;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #085caf;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            background-color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background-color: #e8f2fc;
+        }
+
+        .delete-btn {
+            background-color: #d93636;
+            margin: 0;
+        }
+
+        .delete-btn:hover {
+            background-color: #b52b2b;
+        }
+
+        #statusMessage {
+            margin-top: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Employee Management System</h1>
+        <p>SAP CAPM Sample Application</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Add Employee</h2>
+
+            <form id="employeeForm">
+                <input
+                    type="text"
+                    id="employeeName"
+                    placeholder="Enter employee name"
+                    maxlength="81"
+                    required
+                >
+
+                <input
+                    type="email"
+                    id="employeeEmail"
+                    placeholder="Enter employee email"
+                    maxlength="30"
+                    required
+                >
+
+                <input
+                    type="number"
+                    id="employeeSalary"
+                    placeholder="Enter monthly salary"
+                    min="0"
+                    max="99999999.99"
+                    step="0.01"
+                    required
+                >
+
+                <button type="submit" id="addButton">
+                    Add Employee
+                </button>
+            </form>
+
+            <p id="statusMessage" role="status" aria-live="polite"></p>
+
+            <h2>Employee Details</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Salary</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/odata/v4/CatalogService/EmployeeSet";
+
+        const table = document.getElementById("employeeTable");
+        const form = document.getElementById("employeeForm");
+        const addButton = document.getElementById("addButton");
+        const statusMessage = document.getElementById("statusMessage");
+
+        function showStatus(message) {
+            statusMessage.textContent = message;
+        }
+
+        async function getErrorMessage(response) {
+            const text = await response.text();
+
+            try {
+                const data = JSON.parse(text);
+
+                return data.error?.message?.value
+                    || data.error?.message
+                    || text
+                    || response.statusText;
+            } catch {
+                return text || response.statusText;
+            }
+        }
+
+        // Fetch CSRF token for write operations.
+        async function getCsrfToken() {
+            const response = await fetch(API_URL, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "X-CSRF-Token": "Fetch"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    `Cannot access employee service (${response.status}): `
+                    + await getErrorMessage(response)
+                );
+            }
+
+            return response.headers.get("X-CSRF-Token");
+        }
+
+        // Load employees from the CAP OData service.
+        async function loadEmployees() {
+            table.replaceChildren();
+            showStatus("Loading employees...");
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "GET",
+                    credentials: "same-origin",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        `GET failed (${response.status}): `
+                        + await getErrorMessage(response)
+                    );
+                }
+
+                const result = await response.json();
+                const employees = result.value || [];
+
+                employees.forEach(employee => {
+                    const row = table.insertRow();
+
+                    const cells = [
+                        employee.ID,
+                        `${employee.nameFirst || ""} ${employee.nameLast || ""}`.trim(),
+                        employee.email || "",
+                        `${employee.currency_code || "INR"} ${
+                            Number(employee.salaryAccount || 0)
+                                .toLocaleString("en-IN")
+                        }`
+                    ];
+
+                    cells.forEach(value => {
+                        row.insertCell().textContent = value ?? "";
+                    });
+
+                    const actionCell = row.insertCell();
+                    const deleteButton = document.createElement("button");
+
+                    deleteButton.textContent = "Delete";
+                    deleteButton.className = "delete-btn";
+                    deleteButton.type = "button";
+
+                    deleteButton.onclick = () => {
+                        deleteEmployee(employee.ID);
+                    };
+
+                    actionCell.appendChild(deleteButton);
+                });
+
+                showStatus(`Loaded ${employees.length} employee(s).`);
+            } catch (error) {
+                console.error("Employee loading error:", error);
+                showStatus(`Could not load employees: ${error.message}`);
+            }
+        }
+
+        // Add a new employee.
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const fullName =
+                document.getElementById("employeeName").value.trim();
+
+            const email =
+                document.getElementById("employeeEmail").value.trim();
+
+            const salary =
+                Number(document.getElementById("employeeSalary").value);
+
+            if (
+                !fullName ||
+                !email ||
+                !Number.isFinite(salary) ||
+                salary < 0 ||
+                salary > 99999999.99
+            ) {
+                showStatus("Enter a valid name, email, and salary.");
+                return;
+            }
+
+            const nameParts = fullName.split(/\s+/);
+            const nameFirst = nameParts.shift();
+            const nameLast = nameParts.join(" ");
+
+            if (nameFirst.length > 40 || nameLast.length > 40) {
+                showStatus(
+                    "First and last names must each be 40 characters or fewer."
+                );
+                return;
+            }
+
+            const employee = {
+                nameFirst,
+                nameLast,
+                email,
+                currency_code: "INR",
+                salaryAccount: salary
+            };
+
+            addButton.disabled = true;
+            showStatus("Saving employee...");
+
+            try {
+                const csrfToken = await getCsrfToken();
+
+                const headers = {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                };
+
+                if (csrfToken) {
+                    headers["X-CSRF-Token"] = csrfToken;
+                }
+
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers,
+                    body: JSON.stringify(employee)
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Save failed (${response.status}): `
+                        + await getErrorMessage(response)
+                    );
+                }
+
+                form.reset();
+                await loadEmployees();
+                showStatus("Employee saved successfully.");
+            } catch (error) {
+                console.error("Employee save error:", error);
+                showStatus(`Could not save employee: ${error.message}`);
+            } finally {
+                addButton.disabled = false;
+            }
+        });
+
+        // Delete an employee.
+        async function deleteEmployee(id) {
+            if (
+                id === undefined ||
+                id === null ||
+                String(id).trim() === ""
+            ) {
+                showStatus("Cannot delete this row: employee ID is missing.");
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete employee ${id}?`)) {
+                return;
+            }
+
+            showStatus("Deleting employee...");
+
+            try {
+                const csrfToken = await getCsrfToken();
+
+                const headers = {
+                    "Accept": "application/json"
+                };
+
+                if (csrfToken) {
+                    headers["X-CSRF-Token"] = csrfToken;
+                }
+
+                const idText = String(id);
+
+                const isUuid =
+                    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+                        .test(idText);
+
+                // OData string keys use quotes; UUID keys do not.
+                const keyPredicate = isUuid
+                    ? `(${idText})`
+                    : `('${idText.replace(/'/g, "''")}')`;
+
+                const response = await fetch(
+                    `${API_URL}${keyPredicate}`,
+                    {
+                        method: "DELETE",
+                        credentials: "same-origin",
+                        headers
+                    }
+                );
+
+                if (!response.ok) {
+                    const detail = await getErrorMessage(response);
+
+                    if (response.status === 403) {
+                        throw new Error(
+                            "Access denied. Your logged-in user needs the Edit role/role collection to delete employees. "
+                            + detail
+                        );
+                    }
+
+                    if (response.status === 400 && !isUuid) {
+                        throw new Error(
+                            "This ID looks like a string (for example, E001), but the deployed CAP model may define ID as UUID. "
+                            + "The CDS key type and CSV IDs must match. "
+                            + detail
+                        );
+                    }
+
+                    throw new Error(
+                        `Delete failed (${response.status}): ${detail}`
+                    );
+                }
+
+                await loadEmployees();
+                showStatus("Employee deleted successfully.");
+            } catch (error) {
+                console.error("Employee delete error:", error);
+                showStatus(`Could not delete employee: ${error.message}`);
+            }
+        }
+
+        // Load employees when the page opens.
+        loadEmployees();
+    </script>
+</body>
+</html>

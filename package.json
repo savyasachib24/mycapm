@@ -1,0 +1,66 @@
+
+{
+  "name": "mycapm",
+  "version": "1.0.0",
+  "dependencies": {
+    "@cap-js/hana": "^2.8.3",
+    "@sap/cds": "^9",
+    "@sap/xssec": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2.4",
+    "@sap/cds-dk": "^10",
+    "cds-plugin-ui5": "^0.17.0"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch-savyapo": "cds watch --open savya.po.savyapo/index.html?sap-ui-xx-viewCache=false --livereload false"
+  },
+  "private": true,
+  "cds": {
+    "requires": {
+      "auth": {
+        "[production]": {
+          "kind": "jwt"
+        },
+        "[development]": {
+          "kind": "mocked",
+          "users": {
+            "savyasachib24@gmail.com": {
+             "roles": [
+              "Viewer",
+               "Editor"
+             ],
+                "attr": {
+                 "BankName": ["My Bank of India"],
+                   "Country": ["IND"]
+                }
+          },
+            "Savya": {
+              "roles": ["Viewer", "Editor"],
+              "attr": {
+                "BankName": ["My Bank of India"],
+                "Country": ["IND"]
+              }
+            },
+            "Sachi": {
+              "roles": ["Viewer", "Editor"],
+              "attr": {
+                "BankName": ["My Bank of India"],
+                "Country": ["IND", "US"]
+              }
+            }
+          }
+        }
+      },
+      "[production]": {
+        "auth": {
+          "kind": "xsuaa"
+        }
+      }
+    }
+  },
+  "workspaces": ["app/*"],
+  "sapux": ["app/savyapo"]
+}
+

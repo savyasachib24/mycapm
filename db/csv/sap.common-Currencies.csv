@@ -1,0 +1,7 @@
+name,descr,code,symbol,minorUnit
+Indian Rupee,Indian Rupee,INR,₹,2
+US Dollar,United States Dollar,USD,$,2
+Euro,European Union Euro,EUR,€,2
+British Pound,British Pound Sterling,GBP,£,2
+Japanese Yen,Japanese Yen,JPY,¥,0
+UAE Dirham,United Arab Emirates Dirham,AED,د.إ,2
